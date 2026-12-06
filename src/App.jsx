@@ -8,11 +8,13 @@ import Login from './pages/Login'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Profile from './pages/Profile'
+import Rewards from './pages/Rewards'
 import NotFound from './pages/NotFound'
 import AdminLayout from './pages/admin/AdminLayout'
 import Dashboard from './pages/admin/Dashboard'
 import AdminGames from './pages/admin/Games'
 import GameForm from './pages/admin/GameForm'
+import Promotions from './pages/admin/Promotions'
 import AdminOrders from './pages/admin/Orders'
 import AdminUsers from './pages/admin/Users'
 
@@ -57,6 +59,14 @@ export default function App() {
           }
         />
         <Route
+          path="/rewards"
+          element={
+            <RequireAuth>
+              <Rewards />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <RequireAdmin>
@@ -68,6 +78,7 @@ export default function App() {
           <Route path="games" element={<AdminGames />} />
           <Route path="games/new" element={<GameForm />} />
           <Route path="games/:id" element={<GameForm />} />
+          <Route path="promotions" element={<Promotions />} />
           <Route path="orders" element={<AdminOrders />} />
           <Route path="users" element={<AdminUsers />} />
         </Route>

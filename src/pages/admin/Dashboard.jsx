@@ -3,7 +3,6 @@ import { supabase } from '../../lib/supabase'
 import { money } from '../../lib/format'
 import { ErrorState, PageLoader, EmptyState } from '../../components/ui/States'
 
-// Статистик нь өгөгдлийн сангийн admin_stats() функцээс ирнэ (админ биш бол алдаа буцаана)
 export default function Dashboard() {
   const [stats, setStats] = useState(null)
   const [error, setError] = useState('')

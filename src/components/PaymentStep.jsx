@@ -61,7 +61,7 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     })
     setBusy(false)
     if (error) return setError(error.message)
-    setCard({ number: '', name: '', expiry: '', cvc: '' }) // картын мэдээллийг санах ойгоос цэвэрлэнэ
+    setCard({ number: '', name: '', expiry: '', cvc: '' })
     onPaid(data)
   }
 
@@ -70,7 +70,7 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     setTouched(true)
     if (!cardValid) return
     setBusy(true)
-    await new Promise((r) => setTimeout(r, 1500)) // төлбөрийн сүлжээтэй холбогдож буй дүр (демо)
+    await new Promise((r) => setTimeout(r, 1500))
     setBusy(false)
     confirm('card')
   }

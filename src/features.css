@@ -1,0 +1,464 @@
+/* =====================================================================
+   features.css — шинэ боломжууд + Dark mode (index.css-ийн ДАРАА ачаалагдана)
+   ===================================================================== */
+
+/* ---------- Dark mode toggle ---------- */
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.theme-toggle:hover {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #111;
+}
+
+/* ---------- Шилдэг борлуулалт ---------- */
+.card-media {
+  position: relative;
+}
+.hot-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #111;
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 99px;
+  z-index: 1;
+}
+.best-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -14px 0 28px;
+}
+.best-label {
+  font-weight: 800;
+  font-size: 14px;
+}
+.best-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 8px 14px;
+  font: 700 13px 'Inter';
+  cursor: pointer;
+}
+.best-chip small {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+.best-chip:hover {
+  border-color: var(--ink);
+}
+
+/* ---------- Happy Hour ---------- */
+.hh-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.hh-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #111;
+  color: #fff;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.hh-pct {
+  background: var(--lime);
+  color: #111;
+  font-weight: 900;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.hh-mini {
+  background: #111;
+  color: var(--lime);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 6px 0 4px;
+}
+.pack s {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- Бэлэг ---------- */
+.gift-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 12px;
+  margin: 2px 0 10px;
+}
+
+/* ---------- Шагнал хуудас ---------- */
+.rewards-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+.wheel-wrap {
+  position: relative;
+  max-width: 320px;
+  margin: 18px auto 0;
+}
+.wheel {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18));
+}
+.wheel-pointer {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 26px solid #d32f2f;
+  z-index: 2;
+}
+.wheel-wrap .btn {
+  margin-top: 18px;
+}
+.coupon-form {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+.coupon-form .input {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.04em;
+}
+.ach-panel {
+  margin-bottom: 16px;
+}
+.ach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.ach {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.ach.on {
+  opacity: 1;
+  filter: none;
+  border-color: var(--lime);
+  background: rgba(200, 243, 29, 0.14);
+}
+.ach-icon {
+  font-size: 30px;
+  line-height: 1.1;
+}
+.ach small {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .rewards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Админ: Хямдрал ---------- */
+.promo-panel {
+  margin-bottom: 16px;
+}
+.promo-panel .table-wrap {
+  margin-top: 12px;
+}
+.promo-form {
+  display: grid;
+  grid-template-columns: 1.4fr 90px 120px 120px 1fr auto;
+  gap: 10px;
+  margin-top: 14px;
+  align-items: start;
+}
+.promo-form-cp {
+  grid-template-columns: 1.4fr 100px 170px auto;
+}
+button.badge-s {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+@media (max-width: 900px) {
+  .promo-form,
+  .promo-form-cp {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =====================================================================
+   DARK MODE
+   ===================================================================== */
+:root[data-theme='dark'] {
+  --bg: #0e100c;
+  --card: #171a14;
+  --ink: #eef0e8;
+  --line: #2b3026;
+  --muted: #9aa08f;
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] code {
+  background: #252a20;
+}
+:root[data-theme='dark'] .nav,
+:root[data-theme='dark'] .footer,
+:root[data-theme='dark'] .modal,
+:root[data-theme='dark'] .auth,
+:root[data-theme='dark'] .table-wrap,
+:root[data-theme='dark'] .burger,
+:root[data-theme='dark'] .nav-menu {
+  background: var(--card);
+}
+:root[data-theme='dark'] .modal-x,
+:root[data-theme='dark'] .burger {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .logo span {
+  color: #111;
+}
+
+/* товчнууд */
+:root[data-theme='dark'] .btn {
+  background: var(--card);
+}
+:root[data-theme='dark'] .btn-lime {
+  background: var(--lime);
+  color: #111;
+}
+:root[data-theme='dark'] .btn-lime:hover:not(:disabled) {
+  background: var(--limed, #a8d000);
+}
+:root[data-theme='dark'] .btn-ghost {
+  background: transparent;
+}
+:root[data-theme='dark'] .btn-dark {
+  background: var(--ink);
+  color: #111;
+}
+:root[data-theme='dark'] .btn-outline:hover {
+  background: var(--ink);
+  color: #111;
+}
+:root[data-theme='dark'] .btn-danger,
+:root[data-theme='dark'] .btn-danger:hover {
+  background: #d32f2f;
+  color: #fff;
+}
+:root[data-theme='dark'] .btn-danger-o {
+  background: transparent;
+  color: #ff7b7b;
+  border-color: #ff7b7b;
+}
+:root[data-theme='dark'] .btn-danger-o:hover {
+  background: #d32f2f;
+  color: #fff;
+}
+:root[data-theme='dark'] .arrow {
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .arrow:hover {
+  background: var(--lime);
+  color: #111;
+}
+:root[data-theme='dark'] .badge {
+  color: #111;
+}
+:root[data-theme='dark'] .dot {
+  background: #3a4033;
+}
+:root[data-theme='dark'] .dot.on {
+  background: var(--ink);
+}
+
+/* chip, pack, tab, pagination */
+:root[data-theme='dark'] .chip,
+:root[data-theme='dark'] .pack,
+:root[data-theme='dark'] .pay-tab,
+:root[data-theme='dark'] .pg {
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chip.on,
+:root[data-theme='dark'] .pg.on {
+  background: var(--ink);
+  color: #111;
+  border-color: var(--ink);
+}
+:root[data-theme='dark'] .pack.on,
+:root[data-theme='dark'] .pay-tab.on {
+  background: #26310f;
+  border-color: var(--lime);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .chip-sm {
+  background: #2a3410;
+  color: #d9f26a;
+}
+
+/* форм */
+:root[data-theme='dark'] .input {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .input::placeholder {
+  color: #6f7566;
+}
+:root[data-theme='dark'] .input:focus {
+  border-color: var(--lime);
+}
+:root[data-theme='dark'] .input[aria-invalid='true'] {
+  border-color: #ff7b7b;
+}
+
+/* мэдэгдэл, тэмдэг */
+:root[data-theme='dark'] .toast {
+  background: var(--ink);
+  color: #111;
+}
+:root[data-theme='dark'] .notice,
+:root[data-theme='dark'] .demo-note {
+  background: #3a3410;
+  border-color: #6b5c14;
+  color: #f6e9a8;
+}
+:root[data-theme='dark'] .pay-badge {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .pay-badge.qpay {
+  background: #000;
+  color: var(--lime);
+  border-color: #000;
+}
+:root[data-theme='dark'] .tick {
+  color: #111;
+}
+:root[data-theme='dark'] .hh-item {
+  border: 1px solid var(--line);
+}
+:root[data-theme='dark'] .hot-badge {
+  background: #000;
+}
+:root[data-theme='dark'] .hero-sub {
+  color: #c7ccbc;
+}
+
+/* текстийн өнгө */
+:root[data-theme='dark'] .lime-text {
+  color: #b5e04a;
+}
+:root[data-theme='dark'] .ok {
+  color: #9fd45a;
+}
+:root[data-theme='dark'] .error {
+  color: #ff7b7b;
+}
+:root[data-theme='dark'] .state-error h3 {
+  color: #ff7b7b;
+}
+
+/* статус тэмдэг */
+:root[data-theme='dark'] .badge-s.ok,
+:root[data-theme='dark'] .badge-s.st-completed {
+  background: #27340f;
+  color: #c8f31d;
+}
+:root[data-theme='dark'] .badge-s.off {
+  background: #262a21;
+  color: #aeb4a3;
+}
+:root[data-theme='dark'] .badge-s.feat {
+  background: #3a3010;
+  color: #ffd978;
+}
+:root[data-theme='dark'] .badge-s.st-pending {
+  background: #3a3410;
+  color: #f6e9a8;
+}
+:root[data-theme='dark'] .badge-s.st-cancelled,
+:root[data-theme='dark'] .badge-s.bad {
+  background: #3d1b1b;
+  color: #ff9b9b;
+}
+
+/* skeleton, spinner, progress */
+:root[data-theme='dark'] .bar {
+  background: #2b3026;
+}
+:root[data-theme='dark'] .sk {
+  background: linear-gradient(90deg, #1d211a 25%, #262b22 50%, #1d211a 75%);
+  background-size: 200% 100%;
+}
+:root[data-theme='dark'] .spinner {
+  border-color: #2b3026;
+  border-top-color: var(--ink);
+}
+
+/* админ */
+:root[data-theme='dark'] .admin-side a:hover {
+  background: var(--card);
+}
+:root[data-theme='dark'] .admin-side a.active {
+  background: var(--lime);
+  color: #111;
+}
+:root[data-theme='dark'] .carousel {
+  background: #000;
+}
+:root[data-theme='dark'] .wheel {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+}
+:root[data-theme='dark'] .ach.on {
+  background: rgba(200, 243, 29, 0.1);
+}

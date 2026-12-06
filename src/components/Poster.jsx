@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { imageUrl } from '../lib/storage'
 
-// Зургийг Supabase Storage-оос уншина. Зураг байхгүй/ачаалагдаагүй бол градиент + нэр харуулна.
 const GRADIENTS = [
   'linear-gradient(135deg,#1a1a1a,#3b4a0a)',
   'linear-gradient(135deg,#0f2027,#2c5364)',
@@ -15,10 +14,21 @@ export default function Poster({ path, title, seed = 0, className = '' }) {
   const url = imageUrl(path)
   if (failed || !url) {
     return (
-      <div className={`poster poster-fallback ${className}`} style={{ background: GRADIENTS[seed % GRADIENTS.length] }}>
+      <div
+        className={`poster poster-fallback ${className}`}
+        style={{ background: GRADIENTS[seed % GRADIENTS.length] }}
+      >
         <span>{title}</span>
       </div>
     )
   }
-  return <img className={`poster ${className}`} src={url} alt={title} onError={() => setFailed(true)} loading="lazy" />
+  return (
+    <img
+      className={`poster ${className}`}
+      src={url}
+      alt={title}
+      onError={() => setFailed(true)}
+      loading="lazy"
+    />
+  )
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getTier } from '../lib/loyalty'
+import ThemeToggle from './ThemeToggle'
 
 export default function Navbar() {
   const { user, profile, isAdmin, signOut } = useAuth()
@@ -19,10 +20,12 @@ export default function Navbar() {
           <nav className="nav-links">
             <NavLink to="/" end>Нүүр</NavLink>
             <Link to={{ pathname: '/', hash: '#games' }}>Тоглоомууд</Link>
+            {user && <NavLink to="/rewards">Шагнал</NavLink>}
             {user && <NavLink to="/profile">Миний профайл</NavLink>}
             {isAdmin && <NavLink to="/admin">Админ</NavLink>}
           </nav>
           <div className="nav-right">
+            <ThemeToggle />
             {user ? (
               <>
                 <Link to="/profile" className="pill-user">

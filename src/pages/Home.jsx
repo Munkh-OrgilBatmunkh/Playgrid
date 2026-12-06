@@ -5,13 +5,14 @@ import FeaturedCarousel from '../components/FeaturedCarousel'
 import GameCard from '../components/GameCard'
 import TopUpModal from '../components/TopUpModal'
 import LoyaltyCard from '../components/LoyaltyCard'
-import PaymentBadges from '../components/PaymentBadges'
+import HappyHourBanner from '../components/HappyHourBanner'
 import Pagination from '../components/ui/Pagination'
 import { CardSkeleton, EmptyState, ErrorState } from '../components/ui/States'
 
 const PAGE_SIZE = 8
 const SORTS = {
   sort_order: { label: 'Онцлох', col: 'sort_order', asc: true },
+  sales: { label: 'Хамгийн их борлуулагдсан', col: 'sales_count', asc: false },
   newest: { label: 'Шинэ нь эхэнд', col: 'created_at', asc: false },
   name: { label: 'Нэрээр (А–Я)', col: 'title', asc: true },
   price_asc: { label: 'Үнэ: багаас их', col: 'min_price', asc: true },
@@ -28,6 +29,7 @@ const EMPTY_FILTERS = {
 
 export default function Home() {
   const [featured, setFeatured] = useState([])
+  const [best, setBest] = useState([]) // хамгийн их борлуулагдсан 3 тоглоом
   const [categories, setCategories] = useState([])
   const [tags, setTags] = useState([])
   const [filters, setFilters] = useState(EMPTY_FILTERS)
@@ -39,10 +41,11 @@ export default function Home() {
   const [reload, setReload] = useState(0)
   const [open, setOpen] = useState(null)
 
-  const f = useDebounce(filters, 350) // хайлт бичиж байхад хүсэлт бүр дээр дуудахгүй
+  const f = useDebounce(filters, 350)
   const active = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
+  const hotIds = new Set(best.map((g) => g.id))
 
-  // Нэг удаа: онцлох тоглоом, категори, tag
+  // Нэг удаа: онцлох тоглоом, шилдэг борлуулалт, категори, tag
   useEffect(() => {
     if (!isConfigured) return
     supabase
@@ -52,6 +55,14 @@ export default function Home() {
       .eq('is_featured', true)
       .order('sort_order')
       .then(({ data }) => setFeatured(data || []))
+    supabase
+      .from('game_catalog')
+      .select('*')
+      .eq('is_active', true)
+      .gt('sales_count', 0)
+      .order('sales_count', { ascending: false })
+      .limit(3)
+      .then(({ data }) => setBest(data || []))
     supabase
       .from('categories')
       .select('*')
@@ -64,11 +75,11 @@ export default function Home() {
       .then(({ data }) => setTags(data || []))
   }, [])
 
-  // Хайлт, шүүлт, эрэмбэ, хуудаслалт — бүгд серверт (Supabase query)
+  // Хайлт, шүүлт, эрэмбэ, хуудаслалт — бүгд серверт
   useEffect(() => {
     if (!isConfigured) {
       setLoading(false)
-      return
+      return undefined
     }
     let cancelled = false
     async function run() {
@@ -136,7 +147,20 @@ export default function Home() {
         </p>
       </div>
 
+      <HappyHourBanner />
       <FeaturedCarousel games={featured} onOpen={setOpen} />
+
+      {best.length > 0 && (
+        <div className="best-row">
+          <span className="best-label">🔥 Шилдэг борлуулалттай:</span>
+          {best.map((g) => (
+            <button key={g.id} className="best-chip" onClick={() => setOpen(g)}>
+              {g.title}
+              <small>{g.sales_count} захиалга</small>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="layout" id="games">
         <section>
@@ -253,7 +277,13 @@ export default function Home() {
           ) : (
             <div className="grid">
               {rows.map((g, i) => (
-                <GameCard key={g.id} game={g} index={i} onOpen={setOpen} />
+                <GameCard
+                  key={g.id}
+                  game={g}
+                  index={i}
+                  hot={hotIds.has(g.id)}
+                  onOpen={setOpen}
+                />
               ))}
             </div>
           )}

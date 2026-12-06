@@ -1,9 +1,12 @@
 import Poster from './Poster'
 
-export default function GameCard({ game, index, onOpen }) {
+export default function GameCard({ game, index, onOpen, hot = false }) {
   return (
     <article className="card">
-      <Poster className="card-img" path={game.cover_path} title={game.title} seed={index} />
+      <div className="card-media">
+        <Poster className="card-img" path={game.cover_path} title={game.title} seed={index} />
+        {hot && <span className="hot-badge">🔥 Эрэлттэй</span>}
+      </div>
       <div className="card-body">
         <span className="chip-sm">{game.category}</span>
         <h3>{game.title}</h3>
