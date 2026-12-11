@@ -1,0 +1,528 @@
+/* =====================================================================
+   responsive.css — бүх дэлгэцийн хэмжээнд (320px утаснаас 4K хүртэл) тохирох засвар
+   index.css болон features.css-ийн ДАРАА ачаалагдана.  (main.jsx: import './responsive.css')
+   ===================================================================== */
+
+/* ---------- 0. Суурь: хэвтээ гүйлгэлтийн (overflow) шалтгааныг засна ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+} /* хамгаалалтын тор: хуудас хэзээ ч хажуу тийшээ гүйхгүй */
+img,
+svg,
+video {
+  max-width: 100%;
+}
+/* #root нь flex-column тул margin:auto-той .container өөрийн агуулгын min-width хүртэл агшдаг байсан → width:100% */
+.container {
+  width: 100%;
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+}
+/* grid-ийн 1fr нь агуулгаас жижгэрдэггүй тул minmax(0,…) болгоно */
+.layout {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+.two-col {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.layout > *,
+.two-col > *,
+.admin > *,
+.rewards-grid > *,
+.form-cols > *,
+.stats > *,
+.kpis > *,
+.form-grid > *,
+.promo-form > * {
+  min-width: 0;
+}
+.panel {
+  min-width: 0;
+}
+.stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.kpis {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+}
+.ach-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+}
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+.row code {
+  overflow-wrap: anywhere;
+}
+.modal {
+  max-height: 92vh;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+}
+.footer {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
+.toasts {
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+/* ---------- 1. Том дэлгэц (≥1600px, 2K/4K) ---------- */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1440px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+}
+@media (min-width: 2200px) {
+  .container {
+    max-width: 1760px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+/* ---------- 2. Таблет ба жижиг laptop (≤1100px) ---------- */
+@media (max-width: 1100px) {
+  .panel > .table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  } /* панель доторх хүснэгт хажуу тийш гүйнэ */
+  .nav-inner {
+    gap: 20px;
+  }
+  .nav-menu {
+    gap: 20px;
+  }
+  .nav-links {
+    gap: 16px;
+  }
+}
+
+/* ---------- 3. Таблет босоо / том утас (≤860px) ---------- */
+@media (max-width: 860px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 16px;
+  }
+  .admin-side {
+    min-width: 0;
+  }
+  .admin-side nav {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-side nav::-webkit-scrollbar {
+    display: none;
+  }
+  .layout,
+  .two-col,
+  .rewards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav-menu {
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
+  .nav-right {
+    width: 100%;
+  }
+  .nav-right .pill-user {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+  .promo-form,
+  .promo-form-cp {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* ---------- 4. Утас (≤640px) ---------- */
+@media (max-width: 640px) {
+  .page-title {
+    padding: 24px 0 14px;
+  }
+  .hero-sub {
+    font-size: 14px;
+  }
+  h1 {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+  .h1-sm {
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+  .section-head h2 {
+    font-size: 19px;
+  }
+  .big {
+    font-size: 32px;
+  }
+  .kpis .big {
+    font-size: 24px;
+  }
+  .panel {
+    padding: 14px;
+  }
+  .table th,
+  .table td {
+    padding: 10px 12px;
+  }
+
+  /* Carousel: гар товчнууд carousel-ийн ГАДНА (доор), цэгүүд тэдний дунд */
+  .carousel-block {
+    margin-bottom: 56px;
+  }
+  .carousel-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 0;
+  }
+  .carousel {
+    grid-column: 1/-1;
+    grid-row: 1;
+    border-radius: 18px;
+  }
+  .carousel-row > .arrow:first-child {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: start;
+  }
+  .carousel-row > .arrow:last-child {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: end;
+  }
+  .dots {
+    margin-top: -28px;
+    position: relative;
+    pointer-events: none;
+  }
+  .dots .dot {
+    pointer-events: auto;
+  }
+  .slide {
+    aspect-ratio: auto;
+    min-height: 280px;
+  }
+  .slide-shade {
+    background: linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.88),
+      rgba(0, 0, 0, 0.1) 75%
+    );
+  }
+  .slide-body {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    max-width: none;
+  }
+  .slide-body h3 {
+    font-size: clamp(24px, 8vw, 32px);
+  }
+  .slide-body p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Шүүлт */
+  .filters .search {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  .select {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+  .price-range {
+    display: flex;
+    width: 100%;
+  }
+  .price-range .input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .date-f {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .date-f .input {
+    flex: 1;
+  }
+  .best-row {
+    margin-top: -28px;
+  }
+
+  /* Админ хүснэгт: «Засах / Устгах» багана үргэлж харагдана (хажуу тийш гүйлгэхэд нууцлагдахгүй) */
+  .table-wrap .table td.right-cell {
+    position: sticky;
+    right: 0;
+    background: var(--card);
+    box-shadow: -10px 0 10px -10px rgba(0, 0, 0, 0.3);
+    white-space: normal;
+    min-width: 104px;
+  }
+  .table-wrap .table td.right-cell .btn {
+    display: flex;
+    width: 100%;
+    margin: 3px 0;
+  }
+  .table-wrap .table th:last-child {
+    position: sticky;
+    right: 0;
+    background: var(--card);
+  }
+
+  /* Admin / form */
+  .head-row > .btn {
+    flex: 1 1 100%;
+  }
+  .actions {
+    flex-direction: column-reverse;
+  }
+  .actions .btn {
+    width: 100%;
+  }
+  .promo-form,
+  .promo-form-cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hh-item {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .hh-pct {
+    font-size: 14px;
+  }
+
+  /* Модал → доороос гарч ирэх sheet */
+  .overlay {
+    padding: 0;
+    place-items: end center;
+  }
+  .modal,
+  .modal-sm {
+    width: 100%;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 22px 22px 0 0;
+    padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+  .modal-x {
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
+  }
+  .packs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qr {
+    padding: 14px;
+  }
+  .qr img,
+  .qr-ph {
+    width: min(220px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .code {
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 12px 14px;
+  }
+  .auth {
+    padding: 22px 18px;
+  }
+  .auth-wrap {
+    padding-top: 24px;
+  }
+  .wheel-wrap {
+    max-width: min(320px, 100%);
+  }
+  .toasts {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}
+
+/* ---------- 5. Жижиг утас (≤560px): бүтээгдэхүүн 2 баганаар ---------- */
+@media (max-width: 560px) {
+  .container {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .nav-menu {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card-body {
+    padding: 10px;
+    gap: 4px;
+  }
+  .card-body h3 {
+    font-size: 15px;
+  }
+  .card-body p {
+    display: none;
+  }
+  .card-foot {
+    padding-top: 6px;
+  }
+  .card-foot .btn {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  .hot-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+  .card-img.poster-fallback {
+    font-size: 15px;
+    padding: 10px;
+  }
+  .best-chip {
+    flex: 1 1 calc(50% - 5px);
+  }
+}
+
+/* ---------- 6. Хүрэлтэнд тохируулах: хуруугаар дарахад амар (≤768px эсвэл touch) ---------- */
+@media (max-width: 768px), (pointer: coarse) {
+  .btn,
+  .chip,
+  .pg,
+  .pack,
+  .pay-tab,
+  .best-chip,
+  .theme-toggle,
+  .burger,
+  .arrow {
+    min-height: 44px;
+  }
+  .btn-sm {
+    min-height: 40px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .pg {
+    min-width: 44px;
+    height: 44px;
+  }
+  .theme-toggle,
+  .burger {
+    min-width: 44px;
+  }
+  .input,
+  select.input,
+  textarea.input {
+    min-height: 44px;
+    font-size: 16px;
+  } /* iOS Safari автоматаар томруулахаас сэргийлнэ */
+  .check {
+    min-height: 44px;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  .link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+  }
+  .arrow {
+    width: 44px;
+    height: 44px;
+  }
+  button.badge-s {
+    min-height: 40px;
+    padding: 8px 14px;
+  }
+  .dot {
+    position: relative;
+  }
+  .dot::before {
+    content: '';
+    position: absolute;
+    inset: -14px -5px;
+  } /* жижиг цэгийн дарах талбайг томруулна */
+  .admin-side a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* ---------- 7. Хэвтээ тавьсан утас (намхан дэлгэц) ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .overlay {
+    padding: 0;
+  }
+  .modal,
+  .modal-sm {
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+    width: min(560px, 100%);
+  }
+  .slide {
+    min-height: 220px;
+  }
+  .page-title {
+    padding: 16px 0 10px;
+  }
+}
+
+/* ---------- 8. Хөдөлгөөнийг багасгах тохиргоо ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
