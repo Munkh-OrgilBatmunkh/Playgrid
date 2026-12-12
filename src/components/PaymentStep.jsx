@@ -1,86 +1,122 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
-import { supabase } from '../lib/supabase'
+import { callFunction } from '../lib/functions'
 import { money } from '../lib/format'
-import {
-  cardBrand,
-  expiryValid,
-  formatCard,
-  formatExpiry,
-  luhn,
-} from '../lib/payment'
 
-const QR_SECONDS = 300 // QR кодын хүчинтэй хугацаа: 5 минут
+const POLL_MS = 3000
+const IS_MOBILE =
+  typeof navigator !== 'undefined' &&
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+// Нэг захиалгад нэг л нэхэмжлэл үүсгэхийн тулд (React StrictMode-д эффект 2 удаа ажилладаг)
+// ижил хүсэлтийг хуваалцана.
+const inflight = new Map()
+function requestInvoice(orderId) {
+  if (!inflight.has(orderId)) {
+    const p = callFunction('qpay-create-invoice', { order_id: orderId }).catch(
+      (e) => {
+        inflight.delete(orderId)
+        throw e
+      },
+    )
+    inflight.set(orderId, p)
+  }
+  return inflight.get(orderId)
+}
 
 export default function PaymentStep({ order, onPaid, onBack }) {
-  const [method, setMethod] = useState('qpay')
-  const [busy, setBusy] = useState(false)
+  const [invoice, setInvoice] = useState(null)
+  const [qrFallback, setQrFallback] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
-  // ---- QPay QR ----
-  const [qr, setQr] = useState('')
-  const [left, setLeft] = useState(QR_SECONDS)
+  const onPaidRef = useRef(onPaid)
+  const checkingRef = useRef(false)
+  const doneRef = useRef(false)
   useEffect(() => {
-    // Бодит QPay-д банкнаас ирсэн invoice QR энд орно. Демо: захиалгын лавлах дугаар.
-    QRCode.toDataURL(
-      `playgrid-pay://${order.payment_ref}?amount=${order.total}`,
-      { width: 220, margin: 1 },
-    ).then(setQr)
-  }, [order])
-  useEffect(() => {
-    if (method !== 'qpay') return
-    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000)
-    return () => clearInterval(t)
-  }, [method])
-  const mm = String(Math.floor(left / 60)).padStart(2, '0')
-  const ss = String(left % 60).padStart(2, '0')
-
-  // ---- Карт ----
-  const [card, setCard] = useState({
-    number: '',
-    name: '',
-    expiry: '',
-    cvc: '',
+    onPaidRef.current = onPaid
   })
-  const [touched, setTouched] = useState(false)
-  const brand = cardBrand(card.number)
-  const errs = {
-    number: luhn(card.number) ? '' : 'Картын дугаар буруу байна',
-    name: card.name.trim().length >= 3 ? '' : 'Картан дээрх нэрийг оруулна уу',
-    expiry: expiryValid(card.expiry) ? '' : 'Хугацаа буруу (СС/ЖЖ)',
-    cvc: /^\d{3,4}$/.test(card.cvc) ? '' : 'CVC 3–4 орон',
-  }
-  const cardValid = Object.values(errs).every((e) => !e)
 
-  async function confirm(m) {
+  // 1) QPay нэхэмжлэл үүсгэх (Botxon, сервер талаар)
+  useEffect(() => {
+    let active = true
+    requestInvoice(order.id)
+      .then((d) => active && setInvoice(d))
+      .catch((e) => active && setError(e.message))
+    return () => {
+      active = false
+    }
+  }, [order.id, attempt])
+
+  // Botxon бэлэн QR зураг өгөөгүй бол qrText-ээс өөрсдөө зурна
+  useEffect(() => {
+    if (!invoice || invoice.qrImage || !invoice.qrText) return
+    QRCode.toDataURL(invoice.qrText, { width: 220, margin: 1 }).then(
+      setQrFallback,
+    )
+  }, [invoice])
+
+  // 2) Төлбөр төлөгдсөн эсэхийг шалгах (сервер Botxon-оос асууж баталгаажуулна)
+  const check = useCallback(async () => {
+    if (checkingRef.current || doneRef.current) return 'busy'
+    checkingRef.current = true
+    try {
+      const res = await callFunction('qpay-check-invoice', {
+        order_id: order.id,
+      })
+      if (res.status === 'paid') {
+        doneRef.current = true
+        onPaidRef.current(res.order)
+      } else if (res.status === 'cancelled') {
+        setError('Захиалга цуцлагдсан байна.')
+      } else if (res.status === 'failed') {
+        setError('Төлбөр амжилтгүй боллоо. Буцаад дахин оролдоно уу.')
+      } else if (res.status === 'error') {
+        setError(res.message)
+      }
+      return res.status
+    } catch {
+      return 'network' // түр алдаа — дараагийн шалгалтаар дахин оролдоно
+    } finally {
+      checkingRef.current = false
+    }
+  }, [order.id])
+
+  useEffect(() => {
+    if (!invoice) return undefined
+    const tick = () => {
+      if (!document.hidden) check()
+    }
+    const t = setInterval(tick, POLL_MS)
+    // Банкны аппаас буцаж ирмэгц шууд шалгана
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(t)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [invoice, check])
+
+  async function checkNow() {
+    setNotice('')
+    setChecking(true)
+    const status = await check()
+    setChecking(false)
+    if (status === 'pending') setNotice('Төлбөр хараахан орж ирээгүй байна.')
+    if (status === 'network')
+      setNotice('Холбогдож чадсангүй. Дахин оролдоно уу.')
+  }
+
+  function retry() {
+    inflight.delete(order.id)
     setError('')
-    setBusy(true)
-    const { data, error } = await supabase.rpc('confirm_payment', {
-      p_order_id: order.id,
-      p_method: m,
-    })
-    setBusy(false)
-    if (error) return setError(error.message)
-    setCard({ number: '', name: '', expiry: '', cvc: '' })
-    onPaid(data)
+    setInvoice(null)
+    setAttempt((n) => n + 1)
   }
 
-  async function payCard(e) {
-    e.preventDefault()
-    setTouched(true)
-    if (!cardValid) return
-    setBusy(true)
-    await new Promise((r) => setTimeout(r, 1500))
-    setBusy(false)
-    confirm('card')
-  }
-
-  const set =
-    (k, f = (v) => v) =>
-    (e) =>
-      setCard({ ...card, [k]: f(e.target.value) })
-  const Err = ({ k }) =>
-    touched && errs[k] ? <small className="error">{errs[k]}</small> : null
+  const qrSrc = invoice?.qrImage || qrFallback
+  const banks = invoice?.urls?.filter((u) => u.link) ?? []
 
   return (
     <>
@@ -93,100 +129,58 @@ export default function PaymentStep({ order, onPaid, onBack }) {
         <b>{money(order.total)}</b>
       </div>
 
-      <div className="pay-tabs" role="tablist">
-        <button
-          role="tab"
-          aria-selected={method === 'qpay'}
-          className={method === 'qpay' ? 'pay-tab on' : 'pay-tab'}
-          onClick={() => setMethod('qpay')}
-        >
-          QPay QR
-        </button>
-        <button
-          role="tab"
-          aria-selected={method === 'card'}
-          className={method === 'card' ? 'pay-tab on' : 'pay-tab'}
-          onClick={() => setMethod('card')}
-        >
-          Банкны карт
-        </button>
+      <div className="qr">
+        {qrSrc ? (
+          <img src={qrSrc} alt="QPay төлбөрийн QR код" />
+        ) : (
+          !error && <div className="qr-ph" />
+        )}
+
+        {invoice && !error && (
+          <>
+            <p className="muted center">
+              Банкны аппаараа QR кодыг уншуулж төлнө үү. Төлбөр ормогц энэ цонх
+              автоматаар шинэчлэгдэнэ.
+            </p>
+            <div className="pay-wait">
+              <span className="pay-dot" /> Төлбөр хүлээж байна…
+            </div>
+            <button
+              className="btn btn-lime btn-block"
+              disabled={checking}
+              onClick={checkNow}
+            >
+              {checking ? 'Шалгаж байна…' : 'Төлбөр шалгах'}
+            </button>
+            {notice && <small className="muted">{notice}</small>}
+          </>
+        )}
       </div>
 
-      {method === 'qpay' ? (
-        <div className="qr">
-          {qr ? (
-            <img src={qr} alt="Төлбөрийн QR код" />
-          ) : (
-            <div className="qr-ph" />
-          )}
-          <p className="muted center">
-            Банкны аппаараа QR кодыг уншуулж төлнө үү.
-          </p>
-          <div className="timer">
-            {left > 0 ? `${mm}:${ss}` : 'Хугацаа дууслаа'}
+      {IS_MOBILE && banks.length > 0 && (
+        <>
+          <h4>Банкны аппаар нээх</h4>
+          <div className="banks">
+            {banks.map((b) => (
+              <a key={b.name} className="bank-btn" href={b.link}>
+                {b.logo && <img src={b.logo} alt="" />}
+                <span>{b.name}</span>
+              </a>
+            ))}
           </div>
-          <button
-            className="btn btn-lime btn-block"
-            disabled={busy || left === 0}
-            onClick={() => confirm('qpay')}
-          >
-            {busy ? 'Шалгаж байна…' : 'Төлбөр төлөх'}
-          </button>
-        </div>
-      ) : (
-        <form className="card-form" onSubmit={payCard} noValidate>
-          <div className="full">
-            <input
-              className="input"
-              inputMode="numeric"
-              autoComplete="cc-number"
-              placeholder="Картын дугаар"
-              value={card.number}
-              onChange={set('number', formatCard)}
-            />
-            {brand && <small className="muted">{brand}</small>}{' '}
-            <Err k="number" />
-          </div>
-          <div className="full">
-            <input
-              className="input"
-              autoComplete="cc-name"
-              placeholder="Карт эзэмшигчийн нэр"
-              value={card.name}
-              onChange={set('name')}
-            />
-            <Err k="name" />
-          </div>
-          <div>
-            <input
-              className="input"
-              inputMode="numeric"
-              autoComplete="cc-exp"
-              placeholder="СС/ЖЖ"
-              value={card.expiry}
-              onChange={set('expiry', formatExpiry)}
-            />
-            <Err k="expiry" />
-          </div>
-          <div>
-            <input
-              className="input"
-              inputMode="numeric"
-              autoComplete="cc-csc"
-              placeholder="CVC"
-              maxLength={4}
-              value={card.cvc}
-              onChange={set('cvc', (v) => v.replace(/\D/g, ''))}
-            />
-            <Err k="cvc" />
-          </div>
-          <button className="btn btn-lime btn-block full" disabled={busy}>
-            {busy ? 'Боловсруулж байна…' : `${money(order.total)} төлөх`}
-          </button>
-        </form>
+        </>
       )}
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <>
+          <p className="error">{error}</p>
+          {!invoice && (
+            <button className="btn btn-lime btn-block" onClick={retry}>
+              Дахин оролдох
+            </button>
+          )}
+        </>
+      )}
     </>
   )
 }

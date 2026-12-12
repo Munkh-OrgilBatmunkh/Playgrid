@@ -5,8 +5,6 @@ export default function PaymentBadges({ label = true, size = 'md' }) {
       <span className="pay-badge qpay" title="QPay QR">
         QPay
       </span>
-      <span className="pay-badge">Visa</span>
-      <span className="pay-badge">Mastercard</span>
     </span>
   )
 }

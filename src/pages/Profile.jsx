@@ -12,7 +12,6 @@ export default function Profile() {
   const toast = useToast()
   const [orders, setOrders] = useState(null)
   const [log, setLog] = useState(null)
-  const [mail, setMail] = useState({})
   const [form, setForm] = useState({
     username: profile?.username ?? '',
     full_name: profile?.full_name ?? '',
@@ -62,16 +61,6 @@ export default function Profile() {
       )
     await refreshProfile()
     toast.success('Профайл шинэчлэгдлээ')
-  }
-
-  async function resend(id) {
-    setMail((m) => ({ ...m, [id]: 'sending' }))
-    const { error } = await supabase.functions.invoke('send-receipt', {
-      body: { order_id: id, resend: true },
-    })
-    setMail((m) => ({ ...m, [id]: error ? 'failed' : 'sent' }))
-    if (error) toast.error('Баримт илгээж чадсангүй')
-    else toast.success('Баримтыг и-мэйлээр илгээлээ')
   }
 
   return (
@@ -154,17 +143,6 @@ export default function Profile() {
                 <div className="right">
                   <b>{money(o.total)}</b>
                   <small className="lime-text">+{o.points_earned} оноо</small>
-                  <button
-                    className="link"
-                    disabled={mail[o.id] === 'sending'}
-                    onClick={() => resend(o.id)}
-                  >
-                    {mail[o.id] === 'sending'
-                      ? 'Илгээж байна…'
-                      : mail[o.id] === 'sent'
-                        ? '✓ И-мэйлээр илгээв'
-                        : 'Баримт илгээх'}
-                  </button>
                 </div>
               </div>
             ))

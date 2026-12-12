@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { callFunction } from '../lib/functions'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { money } from '../lib/format'
@@ -30,7 +31,7 @@ export default function TopUpModal({ game, onClose }) {
   const [order, setOrder] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [receipt, setReceipt] = useState('sending') // sending | sent | failed
+  const paidRef = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -102,9 +103,30 @@ export default function TopUpModal({ game, onClose }) {
   const mult = getTier(profile?.lifetime_points).current.mult
   const willEarn = Math.floor((total / 100) * mult)
 
-  function close() {
-    if (step === 'pay' && order)
-      supabase.rpc('cancel_order', { p_order_id: order.id }) // төлөөгүй захиалгыг цуцална
+  // Төлөөгүй захиалгыг цуцлахын өмнө сүүлд нэг удаа шалгана — хэрэглэгч төлчихөөд
+  // цонхыг хаавал төлсөн захиалга цуцлагдахаас сэргийлнэ. Төлөгдсөн бол true буцаана.
+  async function cancelUnpaid() {
+    if (!order) return false
+    try {
+      const res = await callFunction('qpay-check-invoice', {
+        order_id: order.id,
+      })
+      if (res.status === 'paid') {
+        paid(res.order)
+        return true
+      }
+    } catch {
+      /* шалгаж чадаагүй бол цуцлахыг оролдоно */
+    }
+    await supabase.rpc('cancel_order', { p_order_id: order.id })
+    return false
+  }
+
+  async function close() {
+    if (step === 'pay' && order) {
+      const wasPaid = await cancelUnpaid()
+      if (wasPaid) return // төлбөр орсон тул амжилттай дэлгэцийг үзүүлнэ
+    }
     onClose()
   }
 
@@ -127,32 +149,27 @@ export default function TopUpModal({ game, onClose }) {
     }
     setOrder(data)
     if (data.total === 0) {
-      const res = await supabase.rpc('confirm_payment', {
-        p_order_id: data.id,
-        p_method: 'points',
-      })
-      setBusy(false)
-      if (res.error) return setError(res.error.message)
-      return paid(res.data)
+      // Оноогоор бүрэн хөнгөлөгдсөн — сервер талаар баталгаажуулна
+      try {
+        const res = await callFunction('pay-with-points', { order_id: data.id })
+        setBusy(false)
+        return paid(res.order)
+      } catch (e) {
+        setBusy(false)
+        return setError(e.message)
+      }
     }
     setBusy(false)
     setStep('pay')
   }
 
-  async function sendReceipt(orderId) {
-    setReceipt('sending')
-    const { error } = await supabase.functions.invoke('send-receipt', {
-      body: { order_id: orderId },
-    })
-    setReceipt(error ? 'failed' : 'sent')
-  }
-
   function paid(finalOrder) {
+    if (paidRef.current) return // polling болон хаах үеийн шалгалт зэрэг орвол нэг л удаа
+    paidRef.current = true
     setOrder(finalOrder)
     setStep('done')
     refreshProfile()
     toast.success('Төлбөр амжилттай төлөгдлөө')
-    sendReceipt(finalOrder.id)
     // Шинээр авсан амжилт байвал мэдэгдэнэ
     supabase
       .from('user_achievements')
@@ -170,7 +187,10 @@ export default function TopUpModal({ game, onClose }) {
   }
 
   async function backToSelect() {
-    if (order) await supabase.rpc('cancel_order', { p_order_id: order.id })
+    if (order) {
+      const wasPaid = await cancelUnpaid()
+      if (wasPaid) return
+    }
     setOrder(null)
     setStep('select')
   }
@@ -199,23 +219,6 @@ export default function TopUpModal({ game, onClose }) {
             <p className="muted">
               +{order.points_earned} оноо таны данс руу нэмэгдлээ.
             </p>
-            <p className={receipt === 'failed' ? 'error' : 'muted'}>
-              {receipt === 'sending' &&
-                `Баримтыг ${user?.email} руу илгээж байна…`}
-              {receipt === 'sent' &&
-                `✓ Баримт ${user?.email} хаягаар илгээгдлээ`}
-              {receipt === 'failed' && 'И-мэйл илгээж чадсангүй. '}
-              {receipt === 'failed' && (
-                <button className="link" onClick={() => sendReceipt(order.id)}>
-                  Дахин оролдох
-                </button>
-              )}
-            </p>
-            {order.is_gift && receipt === 'sent' && (
-              <p className="muted">
-                🎁 Бэлгийн мэдэгдэл {order.gift_to_email} хаягаар илгээгдлээ
-              </p>
-            )}
             <button className="btn btn-lime" onClick={onClose}>
               Хаах
             </button>
