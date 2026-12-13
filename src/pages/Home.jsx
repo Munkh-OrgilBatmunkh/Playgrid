@@ -29,7 +29,7 @@ const EMPTY_FILTERS = {
 
 export default function Home() {
   const [featured, setFeatured] = useState([])
-  const [best, setBest] = useState([]) // хамгийн их борлуулагдсан 3 тоглоом
+  const [bestIds, setBestIds] = useState(new Set()) // админ Best Seller гэж сонгосон тоглоомууд
   const [categories, setCategories] = useState([])
   const [tags, setTags] = useState([])
   const [filters, setFilters] = useState(EMPTY_FILTERS)
@@ -43,9 +43,8 @@ export default function Home() {
 
   const f = useDebounce(filters, 350)
   const active = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
-  const hotIds = new Set(best.map((g) => g.id))
 
-  // Нэг удаа: онцлох тоглоом, шилдэг борлуулалт, категори, tag
+  // Нэг удаа: онцлох тоглоом, Best Seller, категори, tag
   useEffect(() => {
     if (!isConfigured) return
     supabase
@@ -56,13 +55,8 @@ export default function Home() {
       .order('sort_order')
       .then(({ data }) => setFeatured(data || []))
     supabase
-      .from('game_catalog')
-      .select('*')
-      .eq('is_active', true)
-      .gt('sales_count', 0)
-      .order('sales_count', { ascending: false })
-      .limit(3)
-      .then(({ data }) => setBest(data || []))
+      .rpc('best_seller_ids')
+      .then(({ data }) => setBestIds(new Set(data || [])))
     supabase
       .from('categories')
       .select('*')
@@ -139,7 +133,6 @@ export default function Home() {
       )}
 
       <div className="page-title">
-        <small className="muted">Тоглоомын кредит</small>
         <h1>Хурдан цэнэглэ. Оноо цуглуул.</h1>
         <p className="hero-sub">
           <span className="pay-badge qpay">QPay</span> QR-аар хурдан төл —
@@ -149,18 +142,6 @@ export default function Home() {
 
       <HappyHourBanner />
       <FeaturedCarousel games={featured} onOpen={setOpen} />
-
-      {best.length > 0 && (
-        <div className="best-row">
-          <span className="best-label">🔥 Шилдэг борлуулалттай:</span>
-          {best.map((g) => (
-            <button key={g.id} className="best-chip" onClick={() => setOpen(g)}>
-              {g.title}
-              <small>{g.sales_count} захиалга</small>
-            </button>
-          ))}
-        </div>
-      )}
 
       <div className="layout" id="games">
         <section>
@@ -281,7 +262,7 @@ export default function Home() {
                   key={g.id}
                   game={g}
                   index={i}
-                  hot={hotIds.has(g.id)}
+                  hot={bestIds.has(g.id)}
                   onOpen={setOpen}
                 />
               ))}

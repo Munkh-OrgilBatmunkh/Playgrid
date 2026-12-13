@@ -130,7 +130,7 @@ export default function Promotions() {
       <h1 className="h1-sm">Хямдрал</h1>
 
       <div className="panel promo-panel">
-        <h3>🔥 Happy Hour</h3>
+        <h3>Happy Hour</h3>
         <p className="muted">
           Тогтоосон цагт (Улаанбаатарын цаг) тоглоомын үнэ автоматаар хямдарна.
           Эхлэх цаг &gt; дуусах цаг бол шөнө дундыг давна.
@@ -253,7 +253,7 @@ export default function Promotions() {
       </div>
 
       <div className="panel promo-panel">
-        <h3>🏷️ Купон код</h3>
+        <h3>Купон код</h3>
         <p className="muted">
           Хэрэглэгч кодыг «Шагнал» хуудсанд хадгалж, цэнэглэх үедээ ашиглана.
           Нэг хэрэглэгч нэг купоныг нэг удаа ашиглана.

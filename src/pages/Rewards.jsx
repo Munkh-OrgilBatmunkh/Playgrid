@@ -50,7 +50,7 @@ export default function Rewards() {
   }
 
   async function done(prize) {
-    toast.success(`🎉 Та ${prizeLabel(prize)} хождоо!`)
+    toast.success(`Та ${prizeLabel(prize)} хожлоо!`)
     await Promise.all([load(), refreshProfile()])
   }
 
@@ -81,13 +81,12 @@ export default function Rewards() {
   return (
     <main className="container">
       <div className="page-title">
-        <small className="muted">Шагнал</small>
         <h1>Өдрийн хүрд, купон, амжилт</h1>
       </div>
 
       <div className="rewards-grid">
         <section className="panel">
-          <h3>🎰 Өдрийн хүрд</h3>
+          <h3>Өдрийн хүрд</h3>
           <p className="muted">
             Өдөрт нэг удаа үнэгүй эргүүлж, оноо эсвэл купон хожоорой.
           </p>
@@ -104,7 +103,7 @@ export default function Rewards() {
         </section>
 
         <section className="panel">
-          <h3>🏷️ Миний купонууд</h3>
+          <h3>Миний купонууд</h3>
           <form className="coupon-form" onSubmit={saveCoupon}>
             <input
               className="input"
@@ -170,7 +169,7 @@ export default function Rewards() {
 
       <section className="panel ach-panel">
         <h3>
-          🏆 Амжилтууд{' '}
+          Амжилтууд{' '}
           {achievements && (
             <span className="muted">
               · {earned.size}/{achievements.length}

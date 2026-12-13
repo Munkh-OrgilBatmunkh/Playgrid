@@ -8,10 +8,16 @@ export default function HappyHourBanner() {
   useEffect(() => {
     if (!isConfigured) return undefined
     let on = true
-    const load = () => supabase.rpc('active_happy_hours').then(({ data }) => { if (on) setList(data || []) })
+    const load = () =>
+      supabase.rpc('active_happy_hours').then(({ data }) => {
+        if (on) setList(data || [])
+      })
     load()
     const t = setInterval(load, 60000) // минут тутамд шинэчилнэ
-    return () => { on = false; clearInterval(t) }
+    return () => {
+      on = false
+      clearInterval(t)
+    }
   }, [])
 
   if (!list.length) return null
@@ -20,7 +26,11 @@ export default function HappyHourBanner() {
       {list.slice(0, 2).map((h) => (
         <div key={h.id} className="hh-item">
           <span className="hh-pct">−{h.discount_percent}%</span>
-          <span><b>🔥 Happy Hour</b> · {h.game_title ? `${h.game_title}-д` : 'бүх тоглоомд'} · {String(h.end_time).slice(0, 5)} хүртэл</span>
+          <span>
+            <b>Happy Hour</b> ·{' '}
+            {h.game_title ? `${h.game_title}-д` : 'бүх тоглоомд'} ·{' '}
+            {String(h.end_time).slice(0, 5)} хүртэл
+          </span>
         </div>
       ))}
     </div>

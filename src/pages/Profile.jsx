@@ -66,7 +66,6 @@ export default function Profile() {
   return (
     <main className="container">
       <div className="page-title">
-        <small className="muted">{user.email}</small>
         <h1>{profile?.username || 'Профайл'}</h1>
       </div>
 

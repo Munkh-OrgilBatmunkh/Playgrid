@@ -235,7 +235,7 @@ export default function TopUpModal({ game, onClose }) {
             <p className="muted">{game.description}</p>
             {hhPct > 0 && (
               <div className="hh-mini">
-                🔥 Happy Hour: −{hhPct}% хямдрал идэвхтэй
+                Happy Hour: −{hhPct}% хямдрал идэвхтэй
               </div>
             )}
 
@@ -309,7 +309,7 @@ export default function TopUpModal({ game, onClose }) {
                         checked={gift}
                         onChange={(e) => setGift(e.target.checked)}
                       />
-                      🎁 Найздаа бэлэглэх
+                      Найздаа бэлэглэх
                     </label>
                     {gift && (
                       <div className="gift-box">
@@ -345,7 +345,7 @@ export default function TopUpModal({ game, onClose }) {
                     {coupons.length > 0 && (
                       <>
                         <label className="lbl" htmlFor="coupon">
-                          🏷️ Купон ашиглах
+                          Купон ашиглах
                         </label>
                         <select
                           id="coupon"
@@ -419,7 +419,7 @@ export default function TopUpModal({ game, onClose }) {
                         : total === 0
                           ? 'Оноогоор авах'
                           : gift
-                            ? '🎁 Бэлэглэх — төлбөр төлөх →'
+                            ? 'Бэлэглэх — төлбөр төлөх →'
                             : 'Төлбөр төлөх →'}
                     </button>
                   </>

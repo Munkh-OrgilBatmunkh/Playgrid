@@ -27,7 +27,7 @@ export const EmptyState = ({ title = 'Тоглоом олдсонгүй', text, 
 
 export const ErrorState = ({ message, onRetry }) => (
   <div className="state state-error">
-    <div className="state-ico">⚠️</div>
+    <div className="state-ico">!</div>
     <h3>Алдаа гарлаа</h3>
     <p className="muted">{message}</p>
     {onRetry && (

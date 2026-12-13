@@ -18,6 +18,7 @@ const BLANK = {
   id_hint: '',
   id_pattern: '',
   is_featured: false,
+  is_best_seller: false,
   is_active: true,
   sort_order: 0,
 }
@@ -142,6 +143,7 @@ export default function GameForm() {
         id_hint: form.id_hint.trim() || null,
         id_pattern: form.id_pattern.trim() || null,
         is_featured: form.is_featured,
+        is_best_seller: form.is_best_seller,
         is_active: form.is_active,
         sort_order: Number(form.sort_order),
         cover_path,
@@ -313,6 +315,14 @@ export default function GameForm() {
                   onChange={set('is_featured')}
                 />{' '}
                 Нүүрний carousel-д оруулах
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={form.is_best_seller}
+                  onChange={set('is_best_seller')}
+                />{' '}
+                Best Seller тэмдэг (картын постер дээр харагдана)
               </label>
             </div>
           </div>
