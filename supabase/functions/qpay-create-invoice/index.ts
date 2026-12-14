@@ -1,22 +1,37 @@
 // Захиалгын QPay нэхэмжлэл үүсгэнэ (Botxon). Дүнг ЗӨВХӨН DB-ийн захиалгаас авна — клиентээс итгэхгүй.
 // Deploy: supabase functions deploy qpay-create-invoice
 import {
-  adminClient, cors, createInvoice, friendlyBotxonError, json, PENDING, userClient,
+  adminClient,
+  cors,
+  createInvoice,
+  friendlyBotxonError,
+  json,
+  PENDING,
+  userClient,
 } from '../_shared/botxon.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const uc = userClient(req)
-    const { data: { user } } = await uc.auth.getUser()
+    const {
+      data: { user },
+    } = await uc.auth.getUser()
     if (!user) return json({ error: 'Нэвтрээгүй байна' }, 401)
 
     const { order_id } = await req.json()
     // RLS: зөвхөн өөрийн захиалгыг уншина
-    const { data: order } = await uc.from('orders').select('*').eq('id', order_id).maybeSingle()
+    const { data: order } = await uc
+      .from('orders')
+      .select('*')
+      .eq('id', order_id)
+      .maybeSingle()
     if (!order) return json({ error: 'Захиалга олдсонгүй' }, 404)
     if (order.status !== PENDING)
-      return json({ error: 'Энэ захиалга төлбөр хүлээж буй төлөвт биш байна' }, 409)
+      return json(
+        { error: 'Энэ захиалга төлбөр хүлээж буй төлөвт биш байна' },
+        409,
+      )
 
     const amount = Math.round(Number(order.total))
     if (!(amount > 0)) return json({ error: 'Төлөх дүн 0 байна' }, 400)
@@ -27,7 +42,10 @@ Deno.serve(async (req) => {
 
     const inv = await createInvoice({
       amount,
-      description: `PLAYGRID — ${order.product_title ?? 'Захиалга'}`.slice(0, 120),
+      description: `PLAYGRID — ${order.product_title ?? 'Захиалга'}`.slice(
+        0,
+        120,
+      ),
       orderRef: String(order.id),
     })
 
