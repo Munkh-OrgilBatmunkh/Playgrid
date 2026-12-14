@@ -24,9 +24,22 @@ function requestInvoice(orderId) {
   return inflight.get(orderId)
 }
 
+// Botxon qrImage нь «data:image/png;base64,...» байх ёстой. Угтвар нь хасагдсан (зөвхөн base64)
+// ирсэн тохиолдолд нөхөж, ашиглах боломжгүй утгыг хоосон болгоно.
+function normalizeQrImage(v) {
+  if (typeof v !== 'string') return ''
+  const s = v.trim()
+  if (!s) return ''
+  if (/^(data:image\/|https?:\/\/)/i.test(s)) return s
+  if (/^[A-Za-z0-9+/=\s]+$/.test(s) && s.length > 100)
+    return `data:image/png;base64,${s.replace(/\s+/g, '')}`
+  return ''
+}
+
 export default function PaymentStep({ order, onPaid, onBack }) {
   const [invoice, setInvoice] = useState(null)
   const [qrFallback, setQrFallback] = useState('')
+  const [imgBroken, setImgBroken] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [checking, setChecking] = useState(false)
@@ -50,12 +63,21 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     }
   }, [order.id, attempt])
 
-  // Botxon бэлэн QR зураг өгөөгүй бол qrText-ээс өөрсдөө зурна
+  // QR-г үргэлж qrText-ээс өөрсдөө зурна (Botxon-ий docs: «өөрөө QR зурж болно»).
+  // Botxon-ий qrImage нь null эсвэл эвдэрхий байж болдог тул зөвхөн нөөц болгон ашиглана.
   useEffect(() => {
-    if (!invoice || invoice.qrImage || !invoice.qrText) return
-    QRCode.toDataURL(invoice.qrText, { width: 220, margin: 1 }).then(
-      setQrFallback,
-    )
+    if (!invoice?.qrText) return undefined
+    let active = true
+    QRCode.toDataURL(invoice.qrText, {
+      width: 440, // 2x — retina дэлгэц дээр тод харагдана (CSS-ээр 220px болгоно)
+      margin: 1,
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => active && setQrFallback(url))
+      .catch(() => active && setQrFallback(''))
+    return () => {
+      active = false
+    }
   }, [invoice])
 
   // 2) Төлбөр төлөгдсөн эсэхийг шалгах (сервер Botxon-оос асууж баталгаажуулна)
@@ -112,10 +134,14 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     inflight.delete(order.id)
     setError('')
     setInvoice(null)
+    setQrFallback('')
+    setImgBroken(false)
     setAttempt((n) => n + 1)
   }
 
-  const qrSrc = invoice?.qrImage || qrFallback
+  // Эхлээд өөрсдийн зурсан QR, байхгүй бол Botxon-ий qrImage (эвдэрхий бол ашиглахгүй)
+  const qrSrc =
+    qrFallback || (imgBroken ? '' : normalizeQrImage(invoice?.qrImage))
   const banks = invoice?.urls?.filter((u) => u.link) ?? []
 
   return (
@@ -131,7 +157,11 @@ export default function PaymentStep({ order, onPaid, onBack }) {
 
       <div className="qr">
         {qrSrc ? (
-          <img src={qrSrc} alt="QPay төлбөрийн QR код" />
+          <img
+            src={qrSrc}
+            alt="QPay төлбөрийн QR код"
+            onError={() => setImgBroken(true)}
+          />
         ) : (
           !error && <div className="qr-ph" />
         )}
