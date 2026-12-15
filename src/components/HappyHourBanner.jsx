@@ -27,7 +27,7 @@ export default function HappyHourBanner() {
           <span className="hh-pct">−{h.discount_percent}%</span>
           <span>
             <b>Happy Hour</b> ·{' '}
-            {h.game_title ? `${h.game_title}-д` : 'бүх тоглоомд'} ·{' '}
+            {h.game_title ? `${h.game_title}-д` : 'Бүх тоглоом'} ·{' '}
             {String(h.end_time).slice(0, 5)} хүртэл
           </span>
         </div>

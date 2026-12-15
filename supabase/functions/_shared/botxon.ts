@@ -42,9 +42,19 @@ export class BotxonError extends Error {
 export type Invoice = {
   id: string
   status: 'paid' | 'pending' | 'failed'
-  amount: number
+  amount: number | string
   orderRef?: string | null
   paidAt?: string | null
+}
+
+export function matchesAmount(value: unknown, total: number) {
+  return (
+    (typeof value === 'number' || typeof value === 'string') &&
+    /^\d+(?:\.0+)?$/.test(String(value)) &&
+    Number.isSafeInteger(total) &&
+    total > 0 &&
+    Number(value) === total
+  )
 }
 
 export type CreatedInvoice = {
@@ -156,6 +166,7 @@ export async function verifySignature(
 export type Settle =
   | { state: 'paid'; order: Record<string, unknown> }
   | { state: 'pending' }
+  | { state: 'paid_cancelled'; reason: string }
   | { state: 'rejected'; reason: string }
   | { state: 'error'; reason: string }
 
@@ -167,35 +178,50 @@ export async function settleOrder(
   const read = () =>
     admin.from('orders').select('*').eq('id', orderId).maybeSingle()
 
-  const { data: order } = await read()
+  const { data: order, error: readError } = await read()
+  if (readError) return { state: 'error', reason: readError.message }
   if (!order) return { state: 'rejected', reason: 'order not found' }
-  if (order.status === COMPLETED) return { state: 'paid', order }
   if (invoice.status !== 'paid') return { state: 'pending' }
 
+  if (!invoice.id || invoice.id !== order.qpay_invoice_id)
+    return { state: 'rejected', reason: 'stored invoice ID mismatch' }
   if (String(invoice.orderRef ?? '') !== String(order.id))
     return {
       state: 'rejected',
       reason: `orderRef mismatch (${invoice.orderRef} vs ${order.id})`,
     }
-  if (Number(invoice.amount) !== Number(order.total))
+  const amount = Number(order.total)
+  if (!matchesAmount(invoice.amount, amount))
     return {
       state: 'rejected',
       reason: `amount mismatch (paid ${invoice.amount}, order ${order.total})`,
     }
+  if (order.status === COMPLETED) return { state: 'paid', order }
+  const cancelled = {
+    state: 'paid_cancelled' as const,
+    reason:
+      'Verified payment on cancelled order. Check fulfilment and refunds.',
+  }
+  if (order.status === 'cancelled') return cancelled
   if (order.status !== PENDING)
     return {
       state: 'rejected',
       reason: `invoice ${invoice.id} is PAID but order is '${order.status}' — manual refund/fulfil needed`,
     }
 
-  const { error } = await admin.rpc('confirm_payment', {
+  const { error } = await admin.rpc('confirm_qpay_invoice', {
     p_order_id: order.id,
-    p_method: 'qpay',
+    p_invoice_id: invoice.id,
+    p_amount: amount,
   })
-  const { data: after } = await read()
+  const { data: after, error: afterError } = await read()
+  if (afterError) return { state: 'error', reason: afterError.message }
+  if (after?.qpay_invoice_id !== invoice.id || Number(after.total) !== amount)
+    return { state: 'rejected', reason: 'order changed during confirmation' }
   if (after?.status === COMPLETED) return { state: 'paid', order: after }
+  if (after?.status === 'cancelled') return cancelled
   return {
     state: 'error',
-    reason: error?.message ?? 'confirm_payment did not complete the order',
+    reason: error?.message ?? 'confirm_qpay_invoice did not complete the order',
   }
 }

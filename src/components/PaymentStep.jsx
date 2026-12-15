@@ -4,6 +4,8 @@ import { callFunction } from '../lib/functions'
 import { money } from '../lib/format'
 
 const POLL_MS = 3000
+const FAILED =
+  'Төлбөр амжилтгүй боллоо. Дахин захиалахаасаа өмнө данснаас мөнгө хасагдсан эсэхийг шалгана уу.'
 const IS_MOBILE =
   typeof navigator !== 'undefined' &&
   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -11,12 +13,9 @@ const IS_MOBILE =
 const inflight = new Map()
 function requestInvoice(orderId) {
   if (!inflight.has(orderId)) {
-    const p = callFunction('qpay-create-invoice', { order_id: orderId }).catch(
-      (e) => {
-        inflight.delete(orderId)
-        throw e
-      },
-    )
+    const p = callFunction('qpay-create-invoice', {
+      order_id: orderId,
+    }).finally(() => inflight.delete(orderId))
     inflight.set(orderId, p)
   }
   return inflight.get(orderId)
@@ -46,32 +45,41 @@ export default function PaymentStep({ order, onPaid, onBack }) {
   const doneRef = useRef(false)
   useEffect(() => {
     onPaidRef.current = onPaid
-  })
+    return () => {
+      onPaidRef.current = null
+    }
+  }, [onPaid])
 
   useEffect(() => {
     let active = true
     requestInvoice(order.id)
-      .then((d) => active && setInvoice(d))
+      .then((d) => {
+        if (!active) return
+        if (d.status === 'paid') return onPaidRef.current?.(d.order)
+        if (d.status === 'failed') setError(FAILED)
+        setInvoice(d)
+      })
       .catch((e) => active && setError(e.message))
     return () => {
       active = false
     }
   }, [order.id, attempt])
 
+  const qrImage = imgBroken ? '' : normalizeQrImage(invoice?.qrImage)
   useEffect(() => {
-    if (!invoice?.qrText) return undefined
+    if (qrImage || !invoice?.qrText) return undefined
     let active = true
     QRCode.toDataURL(invoice.qrText, {
       width: 440,
-      margin: 1,
+      margin: 4,
       errorCorrectionLevel: 'M',
     })
       .then((url) => active && setQrFallback(url))
-      .catch(() => active && setQrFallback(''))
+      .catch(() => active && setQrFallback(null))
     return () => {
       active = false
     }
-  }, [invoice])
+  }, [invoice, qrImage])
 
   const check = useCallback(async () => {
     if (checkingRef.current || doneRef.current) return 'busy'
@@ -82,11 +90,11 @@ export default function PaymentStep({ order, onPaid, onBack }) {
       })
       if (res.status === 'paid') {
         doneRef.current = true
-        onPaidRef.current(res.order)
+        onPaidRef.current?.(res.order)
       } else if (res.status === 'cancelled') {
         setError('Захиалга цуцлагдсан байна.')
       } else if (res.status === 'failed') {
-        setError('Төлбөр амжилтгүй боллоо. Буцаад дахин оролдоно уу.')
+        setError(FAILED)
       } else if (res.status === 'error') {
         setError(res.message)
       }
@@ -99,7 +107,7 @@ export default function PaymentStep({ order, onPaid, onBack }) {
   }, [order.id])
 
   useEffect(() => {
-    if (!invoice) return undefined
+    if (!invoice || error) return undefined
     const tick = () => {
       if (!document.hidden) check()
     }
@@ -109,7 +117,7 @@ export default function PaymentStep({ order, onPaid, onBack }) {
       clearInterval(t)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [invoice, check])
+  }, [invoice, error, check])
 
   async function checkNow() {
     setNotice('')
@@ -122,7 +130,6 @@ export default function PaymentStep({ order, onPaid, onBack }) {
   }
 
   function retry() {
-    inflight.delete(order.id)
     setError('')
     setInvoice(null)
     setQrFallback('')
@@ -130,8 +137,9 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     setAttempt((n) => n + 1)
   }
 
-  const qrSrc =
-    qrFallback || (imgBroken ? '' : normalizeQrImage(invoice?.qrImage))
+  const qrSrc = qrImage || qrFallback
+  const qrUnavailable =
+    invoice && !qrSrc && (!invoice.qrText || qrFallback === null)
   const banks = invoice?.urls?.filter((u) => u.link) ?? []
 
   return (
@@ -146,21 +154,30 @@ export default function PaymentStep({ order, onPaid, onBack }) {
       </div>
 
       <div className="qr">
-        {qrSrc ? (
+        {!error && qrSrc && (
           <img
             src={qrSrc}
             alt="QPay төлбөрийн QR код"
-            onError={() => setImgBroken(true)}
+            onError={() => {
+              if (qrImage) setImgBroken(true)
+              else setQrFallback(null)
+            }}
           />
-        ) : (
-          !error && <div className="qr-ph" />
         )}
+        {!error && !qrSrc && !qrUnavailable && <div className="qr-ph" />}
 
+        {order.payment_ref && (
+          <small className="muted center">
+            Захиалга: <strong>{order.payment_ref}</strong> · Цонхыг хаасны дараа
+            профайлаасаа төлбөрөө шалгаж болно.
+          </small>
+        )}
         {invoice && !error && (
           <>
             <p className="muted center">
-              Банкны аппаараа QR кодыг уншуулж төлнө үү. Төлбөр ормогц энэ цонх
-              автоматаар шинэчлэгдэнэ.
+              {qrUnavailable
+                ? 'QR код харуулах боломжгүй байна.'
+                : 'Банкны аппаараа QR кодыг уншуулж төлнө үү. Төлбөр ормогц энэ цонх автоматаар шинэчлэгдэнэ.'}
             </p>
             <div className="pay-wait">
               <span className="pay-dot" /> Төлбөр хүлээж байна…
@@ -177,7 +194,7 @@ export default function PaymentStep({ order, onPaid, onBack }) {
         )}
       </div>
 
-      {IS_MOBILE && banks.length > 0 && (
+      {!error && IS_MOBILE && banks.length > 0 && (
         <>
           <h4>Банкны аппаар нээх</h4>
           <div className="banks">
@@ -194,7 +211,18 @@ export default function PaymentStep({ order, onPaid, onBack }) {
       {error && (
         <>
           <p className="error">{error}</p>
-          {!invoice && (
+          {invoice ? (
+            <>
+              <button
+                className="btn btn-ghost btn-block"
+                disabled={checking}
+                onClick={checkNow}
+              >
+                {checking ? 'Шалгаж байна…' : 'Төлбөр дахин шалгах'}
+              </button>
+              {notice && <small role="status">{notice}</small>}
+            </>
+          ) : (
             <button className="btn btn-lime btn-block" onClick={retry}>
               Дахин оролдох
             </button>

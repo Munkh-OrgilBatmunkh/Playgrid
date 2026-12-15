@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { callFunction } from '../lib/functions'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { getTier, TIERS } from '../lib/loyalty'
@@ -18,22 +19,80 @@ export default function Profile() {
   })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [paymentRef, setPaymentRef] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [checkMessage, setCheckMessage] = useState('')
+  const [pending, setPending] = useState([])
+  const [revision, setRevision] = useState(0)
 
   useEffect(() => {
+    let active = true
+    supabase
+      .from('orders')
+      .select('payment_ref, product_title, total')
+      .eq('user_id', user.id)
+      .eq('status', 'pending')
+      .not('qpay_invoice_id', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(5)
+      .then(({ data }) => {
+        if (active) setPending(data || [])
+      })
     supabase
       .from('orders')
       .select('*')
+      .eq('user_id', user.id)
       .eq('status', 'completed')
       .order('created_at', { ascending: false })
       .limit(20)
-      .then(({ data }) => setOrders(data || []))
+      .then(({ data }) => {
+        if (active) setOrders(data || [])
+      })
     supabase
       .from('points_log')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(20)
-      .then(({ data }) => setLog(data || []))
-  }, [])
+      .then(({ data }) => {
+        if (active) setLog(data || [])
+      })
+    return () => {
+      active = false
+    }
+  }, [user.id, revision])
+
+  async function checkOrder(ref) {
+    if (checking || !ref.trim()) return
+    const payment_ref = ref.trim().toUpperCase()
+    setPaymentRef(payment_ref)
+    setChecking(true)
+    setCheckMessage('')
+    try {
+      const res = await callFunction('qpay-check-invoice', { payment_ref })
+      if (res.status === 'paid') {
+        setCheckMessage(
+          `${payment_ref} · Төлбөр баталгаажлаа. Код: ${res.order.delivery_code}`,
+        )
+        setRevision((n) => n + 1)
+        refreshProfile()
+      } else {
+        const messages = {
+          pending:
+            'Төлбөр хүлээгдэж байна. Мөнгө хасагдсан бол дахин төлөхгүйгээр түр хүлээгээд шалгана уу.',
+          cancelled:
+            'Захиалга цуцлагдсан байна. Мөнгө хасагдсан бол тусламжид хандана уу.',
+          failed: 'Төлбөр амжилтгүй болсон байна. Дансны хуулгаа шалгана уу.',
+        }
+        setCheckMessage(
+          res.message || messages[res.status] || 'Төлбөр шалгаж чадсангүй.',
+        )
+      }
+    } catch (e) {
+      setCheckMessage(e.message)
+    } finally {
+      setChecking(false)
+    }
+  }
 
   const { current, next, progress } = getTier(profile?.lifetime_points)
 
@@ -122,6 +181,46 @@ export default function Profile() {
           {saving ? 'Хадгалж байна…' : 'Хадгалах'}
         </button>
       </form>
+
+      <section className="panel form-row">
+        <h3>QPay төлбөр шалгах</h3>
+        <form
+          className="form-grid"
+          onSubmit={(e) => {
+            e.preventDefault()
+            checkOrder(paymentRef)
+          }}
+        >
+          <input
+            className="input"
+            aria-label="Захиалгын дугаар"
+            placeholder="Захиалгын дугаар (PG-…)"
+            value={paymentRef}
+            disabled={checking}
+            onChange={(e) => {
+              setPaymentRef(e.target.value)
+              setCheckMessage('')
+            }}
+          />
+          <button
+            className="btn btn-lime"
+            disabled={checking || !paymentRef.trim()}
+          >
+            {checking ? 'Шалгаж байна…' : 'Төлбөр шалгах'}
+          </button>
+        </form>
+        {checkMessage && <div role="status">{checkMessage}</div>}
+        {pending.map((o) => (
+          <button
+            className="link"
+            key={o.payment_ref}
+            disabled={checking}
+            onClick={() => checkOrder(o.payment_ref)}
+          >
+            {o.payment_ref} · {o.product_title} · {money(o.total)}
+          </button>
+        ))}
+      </section>
 
       <div className="two-col">
         <section className="panel">

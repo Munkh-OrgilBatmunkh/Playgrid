@@ -102,31 +102,6 @@ export default function TopUpModal({ game, onClose }) {
   const mult = getTier(profile?.lifetime_points).current.mult
   const willEarn = Math.floor((total / 100) * mult)
 
-  async function cancelUnpaid() {
-    if (!order) return false
-    try {
-      const res = await callFunction('qpay-check-invoice', {
-        order_id: order.id,
-      })
-      if (res.status === 'paid') {
-        paid(res.order)
-        return true
-      }
-    } catch {
-      /* шалгаж чадаагүй бол цуцлахыг оролдоно */
-    }
-    await supabase.rpc('cancel_order', { p_order_id: order.id })
-    return false
-  }
-
-  async function close() {
-    if (step === 'pay' && order) {
-      const wasPaid = await cancelUnpaid()
-      if (wasPaid) return
-    }
-    onClose()
-  }
-
   async function createOrder() {
     setTouched(true)
     if (!idOk || !giftOk) return
@@ -181,24 +156,21 @@ export default function TopUpModal({ game, onClose }) {
       )
   }
 
-  async function backToSelect() {
-    if (order) {
-      const wasPaid = await cancelUnpaid()
-      if (wasPaid) return
-    }
+  // Leaving checkout cannot cancel an already issued, still payable bank QR.
+  function backToSelect() {
     setOrder(null)
     setStep('select')
   }
 
   return (
-    <div className="overlay" onClick={step === 'pay' ? undefined : close}>
+    <div className="overlay" onClick={step === 'pay' ? undefined : onClose}>
       <div
         className="modal"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
-        <button className="modal-x" onClick={close} aria-label="Хаах">
+        <button className="modal-x" onClick={onClose} aria-label="Хаах">
           ×
         </button>
 
