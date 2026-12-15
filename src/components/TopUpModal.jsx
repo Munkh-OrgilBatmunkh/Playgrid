@@ -15,9 +15,9 @@ export default function TopUpModal({ game, onClose }) {
   const { user, profile, refreshProfile } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const [products, setProducts] = useState(null) // null = ачаалж байна
+  const [products, setProducts] = useState(null)
   const [loadError, setLoadError] = useState('')
-  const [step, setStep] = useState('select') // select → pay → done
+  const [step, setStep] = useState('select')
   const [productId, setProductId] = useState(null)
   const [account, setAccount] = useState('')
   const [touched, setTouched] = useState(false)
@@ -25,8 +25,8 @@ export default function TopUpModal({ game, onClose }) {
   const [gift, setGift] = useState(false)
   const [giftEmail, setGiftEmail] = useState('')
   const [giftMsg, setGiftMsg] = useState('')
-  const [hh, setHh] = useState([]) // одоо идэвхтэй Happy Hour-ууд
-  const [coupons, setCoupons] = useState([]) // миний хадгалсан, ашиглаагүй купонууд
+  const [hh, setHh] = useState([])
+  const [coupons, setCoupons] = useState([])
   const [couponId, setCouponId] = useState('')
   const [order, setOrder] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -83,7 +83,6 @@ export default function TopUpModal({ game, onClose }) {
   const giftOk = !gift || isEmail(giftEmail)
   const product = products?.find((p) => p.id === productId)
 
-  // Үнийн тооцоо (сервер дахин тооцдог — энэ нь зөвхөн харуулах зориулалттай)
   const hhPct = Math.max(
     0,
     ...hh
@@ -103,8 +102,6 @@ export default function TopUpModal({ game, onClose }) {
   const mult = getTier(profile?.lifetime_points).current.mult
   const willEarn = Math.floor((total / 100) * mult)
 
-  // Төлөөгүй захиалгыг цуцлахын өмнө сүүлд нэг удаа шалгана — хэрэглэгч төлчихөөд
-  // цонхыг хаавал төлсөн захиалга цуцлагдахаас сэргийлнэ. Төлөгдсөн бол true буцаана.
   async function cancelUnpaid() {
     if (!order) return false
     try {
@@ -125,7 +122,7 @@ export default function TopUpModal({ game, onClose }) {
   async function close() {
     if (step === 'pay' && order) {
       const wasPaid = await cancelUnpaid()
-      if (wasPaid) return // төлбөр орсон тул амжилттай дэлгэцийг үзүүлнэ
+      if (wasPaid) return
     }
     onClose()
   }
@@ -149,7 +146,6 @@ export default function TopUpModal({ game, onClose }) {
     }
     setOrder(data)
     if (data.total === 0) {
-      // Оноогоор бүрэн хөнгөлөгдсөн — сервер талаар баталгаажуулна
       try {
         const res = await callFunction('pay-with-points', { order_id: data.id })
         setBusy(false)
@@ -164,13 +160,12 @@ export default function TopUpModal({ game, onClose }) {
   }
 
   function paid(finalOrder) {
-    if (paidRef.current) return // polling болон хаах үеийн шалгалт зэрэг орвол нэг л удаа
+    if (paidRef.current) return
     paidRef.current = true
     setOrder(finalOrder)
     setStep('done')
     refreshProfile()
     toast.success('Төлбөр амжилттай төлөгдлөө')
-    // Шинээр авсан амжилт байвал мэдэгдэнэ
     supabase
       .from('user_achievements')
       .select('achievements(name, icon)')

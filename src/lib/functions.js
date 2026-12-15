@@ -1,6 +1,5 @@
 import { supabase } from './supabase'
 
-// Edge Function дуудаад, серверийн буцаасан { error } мессежийг Error болгон шиднэ.
 export async function callFunction(name, body) {
   const { data, error } = await supabase.functions.invoke(name, { body })
   if (error) {

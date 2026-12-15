@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-// Хүрдийн хэсгүүд — өгөгдлийн сан дахь spin_wheel() функцийн шагналуудтай ижил байх ёстой.
 export const SEGMENTS = [
   { type: 'points', value: 10 },
   { type: 'points', value: 20 },
@@ -19,14 +18,12 @@ const point = (deg, r) => [
   C - r * Math.cos((deg * Math.PI) / 180),
 ]
 
-const MAX_SPEED = 1080 // градус/сек — серверийн хариуг хүлээх үед эргэх хурд
+const MAX_SPEED = 1080
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// Шагналыг СЕРВЕР сонгоно (onSpin). Дарсан даруйдаа хүрд хурдсаар эргэж эхэлнэ,
-// серверийн хариу ирмэгц удаашран яг тухайн шагнал дээр зогсоно.
 export default function SpinWheel({ onSpin, onDone, onError, disabled }) {
   const [busy, setBusy] = useState(false)
   const svgRef = useRef(null)
@@ -48,7 +45,6 @@ export default function SpinWheel({ onSpin, onDone, onError, disabled }) {
     if (svgRef.current) svgRef.current.style.transform = `rotate(${a}deg)`
   }
 
-  // Хариу хүлээх хугацаанд тасралтгүй эргэнэ (аажим хурдсана)
   const freeSpin = () => {
     let last = performance.now()
     speed.current = 0
@@ -62,7 +58,6 @@ export default function SpinWheel({ onSpin, onDone, onError, disabled }) {
     raf.current = requestAnimationFrame(tick)
   }
 
-  // Одоогийн өнцгөөс `to` хүртэл удаашран зогсоно
   const easeTo = (to, ms) =>
     new Promise((resolve) => {
       cancelAnimationFrame(raf.current)
@@ -88,12 +83,10 @@ export default function SpinWheel({ onSpin, onDone, onError, disabled }) {
         (s) => s.type === prize.type && s.value === prize.value,
       )
       const idx = found < 0 ? 0 : found
-      // i-р хэсгийн төв дээд талд (заагч) зогсохоор тооцно
       const start = angle.current
       const delta = (((-idx * 60 - start) % 360) + 360) % 360
       const target = start + 360 * 3 + delta
       if (motion) {
-        // эхлэх хурд нь чөлөөт эргэлттэй тэнцүү байхаар хугацааг сонгоно (тасралтгүй мэдрэмж)
         const ms =
           ((3 * (target - start)) / Math.max(speed.current, 600)) * 1000
         await easeTo(target, Math.min(5000, Math.max(2500, ms)))

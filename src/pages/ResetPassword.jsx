@@ -6,7 +6,6 @@ import { useToast } from '../context/ToastContext'
 import { validatePassword } from '../lib/validators'
 import { PageLoader } from '../components/ui/States'
 
-// И-мэйлээр ирсэн холбоосоор орж ирэхэд Supabase түр session үүсгэнэ → шинэ нууц үг тохируулна
 export default function ResetPassword() {
   const { user, loading } = useAuth()
   const toast = useToast()
@@ -20,9 +19,12 @@ export default function ResetPassword() {
 
   async function submit(e) {
     e.preventDefault()
-    const msg = validatePassword(password) || (password !== confirm ? 'Нууц үг таарахгүй байна' : '')
+    const msg =
+      validatePassword(password) ||
+      (password !== confirm ? 'Нууц үг таарахгүй байна' : '')
     if (msg) return setError(msg)
-    setError(''); setBusy(true)
+    setError('')
+    setBusy(true)
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
     if (error) return setError(error.message)
@@ -35,13 +37,34 @@ export default function ResetPassword() {
       <form className="auth" onSubmit={submit} noValidate>
         <h1>Шинэ нууц үг</h1>
         {!user ? (
-          <p className="error">Холбоос хүчингүй эсвэл хугацаа дууссан байна. <Link to="/forgot-password" className="link">Дахин хүсэх</Link></p>
+          <p className="error">
+            Холбоос хүчингүй эсвэл хугацаа дууссан байна.{' '}
+            <Link to="/forgot-password" className="link">
+              Дахин хүсэх
+            </Link>
+          </p>
         ) : (
           <>
-            <input className="input" type="password" placeholder="Шинэ нууц үг (8+ тэмдэгт)" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <input className="input" type="password" placeholder="Нууц үг давтах" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+            <input
+              className="input"
+              type="password"
+              placeholder="Шинэ нууц үг (8+ тэмдэгт)"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <input
+              className="input"
+              type="password"
+              placeholder="Нууц үг давтах"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
             {error && <small className="error">{error}</small>}
-            <button className="btn btn-lime btn-block" disabled={busy}>{busy ? 'Хадгалж байна…' : 'Нууц үг солих'}</button>
+            <button className="btn btn-lime btn-block" disabled={busy}>
+              {busy ? 'Хадгалж байна…' : 'Нууц үг солих'}
+            </button>
           </>
         )}
       </form>

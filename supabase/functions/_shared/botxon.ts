@@ -1,6 +1,3 @@
-// Botxon QPay gateway + захиалга баталгаажуулах нийтлэг код (бүх Edge Function-д ашиглагдана).
-// Нууц түлхүүрүүд ЗӨВХӨН Supabase secrets-д байна:
-//   supabase secrets set BOTXON_GATEWAY_URL=https://botxon.chat BOTXON_GATEWAY_KEY=gw_live_... BOTXON_WEBHOOK_SECRET=whsec_...
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 export const cors = {
@@ -14,14 +11,11 @@ export const json = (body: unknown, status = 200) =>
     headers: { ...cors, 'Content-Type': 'application/json' },
   })
 
-// orders.status утгууд: 'pending' | 'completed' | 'cancelled'
 export const PENDING = 'pending'
 export const COMPLETED = 'completed'
 
-// ---------- Supabase клиентүүд ----------
 const SUPABASE_URL = () => Deno.env.get('SUPABASE_URL')!
 
-/** Дуудсан хэрэглэгчийн эрхээр (RLS үйлчилнэ) */
 export const userClient = (req: Request) =>
   createClient(SUPABASE_URL(), Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: {
@@ -30,14 +24,12 @@ export const userClient = (req: Request) =>
     auth: { persistSession: false },
   })
 
-/** service role — зөвхөн сервер талд, RLS-г тойрно */
 export const adminClient = () =>
   createClient(SUPABASE_URL(), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   })
 type Admin = ReturnType<typeof adminClient>
 
-// ---------- Botxon gateway ----------
 export class BotxonError extends Error {
   constructor(
     public status: number,
@@ -103,7 +95,6 @@ export const createInvoice = (p: {
 export const getInvoice = (id: string) =>
   gateway<Invoice>(`/invoices/${encodeURIComponent(id)}`)
 
-/** Botxon-ийн алдааг хэрэглэгчид харуулах монгол текст болгоно (+ оношлох богино код) */
 export function friendlyBotxonError(e: unknown): {
   status: number
   message: string
@@ -136,7 +127,6 @@ export function friendlyBotxonError(e: unknown): {
   }
 }
 
-// ---------- Webhook гарын үсэг ----------
 export async function verifySignature(
   raw: string,
   header: string,
@@ -163,17 +153,12 @@ export async function verifySignature(
   return diff === 0
 }
 
-// ---------- Захиалгыг баталгаажуулах ----------
 export type Settle =
   | { state: 'paid'; order: Record<string, unknown> }
   | { state: 'pending' }
   | { state: 'rejected'; reason: string }
   | { state: 'error'; reason: string }
 
-/**
- * Botxon-оос авсан (GET /invoices/{id}) нэхэмжлэл төлөгдсөн бол захиалгыг completed болгоно.
- * Webhook болон polling хоёулаа үүнийг дуудна — давхар дуудагдсан ч аюулгүй (idempotent).
- */
 export async function settleOrder(
   admin: Admin,
   orderId: string,
@@ -187,7 +172,6 @@ export async function settleOrder(
   if (order.status === COMPLETED) return { state: 'paid', order }
   if (invoice.status !== 'paid') return { state: 'pending' }
 
-  // Тулгалт: нэхэмжлэл яг энэ захиалгынх, дүн нь таарч байх ёстой (дутуу төлбөрөөс сэргийлнэ)
   if (String(invoice.orderRef ?? '') !== String(order.id))
     return {
       state: 'rejected',
@@ -208,7 +192,6 @@ export async function settleOrder(
     p_order_id: order.id,
     p_method: 'qpay',
   })
-  // webhook, polling хоёр зэрэг орвол нэг нь алдаа авч болно — эцсийн төлвөөр шийднэ
   const { data: after } = await read()
   if (after?.status === COMPLETED) return { state: 'paid', order: after }
   return {

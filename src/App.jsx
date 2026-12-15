@@ -18,7 +18,6 @@ import Promotions from './pages/admin/Promotions'
 import AdminOrders from './pages/admin/Orders'
 import AdminUsers from './pages/admin/Users'
 
-// Хуудас солигдоход дээш, #hash байвал тухайн хэсэг рүү зөөлөн гүйлгэнэ
 function ScrollManager() {
   const { pathname, hash, key } = useLocation()
   useEffect(() => {
@@ -26,7 +25,6 @@ function ScrollManager() {
       window.scrollTo(0, 0)
       return undefined
     }
-    // getElementById нь Supabase-ийн #access_token=... зэрэг hash дээр алдаа гаргахгүй
     const t = setTimeout(
       () =>
         document

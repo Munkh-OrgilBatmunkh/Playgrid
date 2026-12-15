@@ -1,4 +1,3 @@
-// Устгахын өмнө баталгаажуулах цонх
 export default function ConfirmDialog({ open, title, message, confirmText = 'Тийм, устгах', busy, onConfirm, onCancel }) {
   if (!open) return null
   return (

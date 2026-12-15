@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 
-// Dark mode: сонголтыг localStorage-д хадгалж, <html data-theme="dark|light"> болгоно.
-// Анхны утгыг index.html дахь скрипт тавьсан байдаг.
 const current = () =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 

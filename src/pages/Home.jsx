@@ -44,7 +44,6 @@ export default function Home() {
   const f = useDebounce(filters, 350)
   const active = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS)
 
-  // Нэг удаа: онцлох тоглоом, Best Seller, категори, tag
   useEffect(() => {
     if (!isConfigured) return
     supabase
@@ -69,7 +68,6 @@ export default function Home() {
       .then(({ data }) => setTags(data || []))
   }, [])
 
-  // Хайлт, шүүлт, эрэмбэ, хуудаслалт — бүгд серверт
   useEffect(() => {
     if (!isConfigured) {
       setLoading(false)

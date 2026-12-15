@@ -1,28 +1,20 @@
-/* =====================================================================
-   responsive.css — бүх дэлгэцийн хэмжээнд (320px утаснаас 4K хүртэл) тохирох засвар
-   index.css болон features.css-ийн ДАРАА ачаалагдана.  (main.jsx: import './responsive.css')
-   ===================================================================== */
-
-/* ---------- 0. Суурь: хэвтээ гүйлгэлтийн (overflow) шалтгааныг засна ---------- */
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 body {
   overflow-x: clip;
-} /* хамгаалалтын тор: хуудас хэзээ ч хажуу тийшээ гүйхгүй */
+}
 img,
 svg,
 video {
   max-width: 100%;
 }
-/* #root нь flex-column тул margin:auto-той .container өөрийн агуулгын min-width хүртэл агшдаг байсан → width:100% */
 .container {
   width: 100%;
   padding-left: max(24px, env(safe-area-inset-left));
   padding-right: max(24px, env(safe-area-inset-right));
 }
-/* grid-ийн 1fr нь агуулгаас жижгэрдэггүй тул minmax(0,…) болгоно */
 .layout {
   grid-template-columns: minmax(0, 1fr) 320px;
 }
@@ -71,7 +63,6 @@ video {
   right: max(16px, env(safe-area-inset-right));
 }
 
-/* ---------- 1. Том дэлгэц (≥1600px, 2K/4K) ---------- */
 @media (min-width: 1600px) {
   .container {
     max-width: 1440px;
@@ -95,13 +86,12 @@ video {
   }
 }
 
-/* ---------- 2. Таблет ба жижиг laptop (≤1100px) ---------- */
 @media (max-width: 1100px) {
   .panel > .table {
     display: block;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-  } /* панель доторх хүснэгт хажуу тийш гүйнэ */
+  }
   .nav-inner {
     gap: 20px;
   }
@@ -113,7 +103,6 @@ video {
   }
 }
 
-/* ---------- 3. Таблет босоо / том утас (≤860px) ---------- */
 @media (max-width: 860px) {
   .admin {
     grid-template-columns: minmax(0, 1fr);
@@ -158,7 +147,6 @@ video {
   }
 }
 
-/* ---------- 4. Утас (≤640px) ---------- */
 @media (max-width: 640px) {
   .page-title {
     padding: 24px 0 14px;
@@ -190,7 +178,6 @@ video {
     padding: 10px 12px;
   }
 
-  /* Carousel: гар товчнууд carousel-ийн ГАДНА (доор), цэгүүд тэдний дунд */
   .carousel-block {
     margin-bottom: 56px;
   }
@@ -250,7 +237,6 @@ video {
     overflow: hidden;
   }
 
-  /* Шүүлт */
   .filters .search {
     max-width: none;
     flex: 1 1 100%;
@@ -279,7 +265,6 @@ video {
     margin-top: -28px;
   }
 
-  /* Админ хүснэгт: «Засах / Устгах» багана үргэлж харагдана (хажуу тийш гүйлгэхэд нууцлагдахгүй) */
   .table-wrap .table td.right-cell {
     position: sticky;
     right: 0;
@@ -321,7 +306,6 @@ video {
     font-size: 14px;
   }
 
-  /* Модал → доороос гарч ирэх sheet */
   .overlay {
     padding: 0;
     place-items: end center;
@@ -375,7 +359,6 @@ video {
   }
 }
 
-/* ---------- 5. Жижиг утас (≤560px): бүтээгдэхүүн 2 баганаар ---------- */
 @media (max-width: 560px) {
   .container {
     padding-left: max(16px, env(safe-area-inset-left));
@@ -421,7 +404,6 @@ video {
   }
 }
 
-/* ---------- 6. Хүрэлтэнд тохируулах: хуруугаар дарахад амар (≤768px эсвэл touch) ---------- */
 @media (max-width: 768px), (pointer: coarse) {
   .btn,
   .chip,
@@ -452,7 +434,7 @@ video {
   textarea.input {
     min-height: 44px;
     font-size: 16px;
-  } /* iOS Safari автоматаар томруулахаас сэргийлнэ */
+  }
   .check {
     min-height: 44px;
   }
@@ -482,7 +464,7 @@ video {
     content: '';
     position: absolute;
     inset: -14px -5px;
-  } /* жижиг цэгийн дарах талбайг томруулна */
+  }
   .admin-side a {
     min-height: 44px;
     display: inline-flex;
@@ -495,7 +477,6 @@ video {
   }
 }
 
-/* ---------- 7. Хэвтээ тавьсан утас (намхан дэлгэц) ---------- */
 @media (max-height: 480px) and (orientation: landscape) {
   .overlay {
     padding: 0;
@@ -515,7 +496,6 @@ video {
   }
 }
 
-/* ---------- 8. Хөдөлгөөнийг багасгах тохиргоо ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

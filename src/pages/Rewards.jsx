@@ -5,11 +5,10 @@ import { useToast } from '../context/ToastContext'
 import SpinWheel, { prizeLabel } from '../components/SpinWheel'
 import { EmptyState, PageLoader } from '../components/ui/States'
 
-// Шагнал: өдрийн хүрд · купоны хэтэвч · амжилтууд
 export default function Rewards() {
   const { refreshProfile } = useAuth()
   const toast = useToast()
-  const [spun, setSpun] = useState(null) // өнөөдөр эргүүлсэн эсэх
+  const [spun, setSpun] = useState(null)
   const [coupons, setCoupons] = useState(null)
   const [achievements, setAchievements] = useState(null)
   const [earned, setEarned] = useState(new Map())

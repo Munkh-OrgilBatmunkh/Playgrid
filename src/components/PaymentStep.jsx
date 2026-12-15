@@ -8,8 +8,6 @@ const IS_MOBILE =
   typeof navigator !== 'undefined' &&
   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
 
-// Нэг захиалгад нэг л нэхэмжлэл үүсгэхийн тулд (React StrictMode-д эффект 2 удаа ажилладаг)
-// ижил хүсэлтийг хуваалцана.
 const inflight = new Map()
 function requestInvoice(orderId) {
   if (!inflight.has(orderId)) {
@@ -24,8 +22,6 @@ function requestInvoice(orderId) {
   return inflight.get(orderId)
 }
 
-// Botxon qrImage нь «data:image/png;base64,...» байх ёстой. Угтвар нь хасагдсан (зөвхөн base64)
-// ирсэн тохиолдолд нөхөж, ашиглах боломжгүй утгыг хоосон болгоно.
 function normalizeQrImage(v) {
   if (typeof v !== 'string') return ''
   const s = v.trim()
@@ -52,7 +48,6 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     onPaidRef.current = onPaid
   })
 
-  // 1) QPay нэхэмжлэл үүсгэх (Botxon, сервер талаар)
   useEffect(() => {
     let active = true
     requestInvoice(order.id)
@@ -63,13 +58,11 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     }
   }, [order.id, attempt])
 
-  // QR-г үргэлж qrText-ээс өөрсдөө зурна (Botxon-ий docs: «өөрөө QR зурж болно»).
-  // Botxon-ий qrImage нь null эсвэл эвдэрхий байж болдог тул зөвхөн нөөц болгон ашиглана.
   useEffect(() => {
     if (!invoice?.qrText) return undefined
     let active = true
     QRCode.toDataURL(invoice.qrText, {
-      width: 440, // 2x — retina дэлгэц дээр тод харагдана (CSS-ээр 220px болгоно)
+      width: 440,
       margin: 1,
       errorCorrectionLevel: 'M',
     })
@@ -80,7 +73,6 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     }
   }, [invoice])
 
-  // 2) Төлбөр төлөгдсөн эсэхийг шалгах (сервер Botxon-оос асууж баталгаажуулна)
   const check = useCallback(async () => {
     if (checkingRef.current || doneRef.current) return 'busy'
     checkingRef.current = true
@@ -100,7 +92,7 @@ export default function PaymentStep({ order, onPaid, onBack }) {
       }
       return res.status
     } catch {
-      return 'network' // түр алдаа — дараагийн шалгалтаар дахин оролдоно
+      return 'network'
     } finally {
       checkingRef.current = false
     }
@@ -112,7 +104,6 @@ export default function PaymentStep({ order, onPaid, onBack }) {
       if (!document.hidden) check()
     }
     const t = setInterval(tick, POLL_MS)
-    // Банкны аппаас буцаж ирмэгц шууд шалгана
     document.addEventListener('visibilitychange', tick)
     return () => {
       clearInterval(t)
@@ -139,7 +130,6 @@ export default function PaymentStep({ order, onPaid, onBack }) {
     setAttempt((n) => n + 1)
   }
 
-  // Эхлээд өөрсдийн зурсан QR, байхгүй бол Botxon-ий qrImage (эвдэрхий бол ашиглахгүй)
   const qrSrc =
     qrFallback || (imgBroken ? '' : normalizeQrImage(invoice?.qrImage))
   const banks = invoice?.urls?.filter((u) => u.link) ?? []

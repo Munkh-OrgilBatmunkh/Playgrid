@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, isConfigured } from '../lib/supabase'
 
-// Одоо идэвхтэй Happy Hour байвал нүүр хуудасны дээр харуулна. Цагийг сервер (Улаанбаатар) шалгана.
 export default function HappyHourBanner() {
   const [list, setList] = useState([])
 
@@ -13,7 +12,7 @@ export default function HappyHourBanner() {
         if (on) setList(data || [])
       })
     load()
-    const t = setInterval(load, 60000) // минут тутамд шинэчилнэ
+    const t = setInterval(load, 60000)
     return () => {
       on = false
       clearInterval(t)

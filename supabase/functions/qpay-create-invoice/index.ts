@@ -1,5 +1,3 @@
-// Захиалгын QPay нэхэмжлэл үүсгэнэ (Botxon). Дүнг ЗӨВХӨН DB-ийн захиалгаас авна — клиентээс итгэхгүй.
-// Deploy: supabase functions deploy qpay-create-invoice
 import {
   adminClient,
   cors,
@@ -20,7 +18,6 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'Нэвтрээгүй байна' }, 401)
 
     const { order_id } = await req.json()
-    // RLS: зөвхөн өөрийн захиалгыг уншина
     const { data: order } = await uc
       .from('orders')
       .select('*')
@@ -36,7 +33,6 @@ Deno.serve(async (req) => {
     const amount = Math.round(Number(order.total))
     if (!(amount > 0)) return json({ error: 'Төлөх дүн 0 байна' }, 400)
 
-    // Өмнө үүсгэсэн нэхэмжлэл байвал дахин үүсгэхгүй (modal дахин нээгдсэн, refresh гэх мэт)
     if (order.qpay_invoice_id && order.qpay_invoice)
       return json({ invoiceId: order.qpay_invoice_id, ...order.qpay_invoice })
 
