@@ -6,13 +6,12 @@ import { PageLoader } from '../../components/ui/States'
 
 const hm = (t) => String(t).slice(0, 5)
 
-// Хямдрал: Happy Hour болон купон кодын CRUD
 export default function Promotions() {
   const toast = useToast()
   const [games, setGames] = useState([])
   const [hhs, setHhs] = useState(null)
   const [cps, setCps] = useState(null)
-  const [target, setTarget] = useState(null) // { kind: 'hh' | 'cp', row }
+  const [target, setTarget] = useState(null)
   const [busy, setBusy] = useState(false)
 
   const [hh, setHh] = useState({

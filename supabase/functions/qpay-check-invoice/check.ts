@@ -12,8 +12,6 @@ type Order = {
   qpay_invoice_id: string | null
 }
 
-// The initial order was read under the caller's RLS policies. A previously
-// cancelled order may still have a real payment at Botxon.
 export async function checkPayment(order: Order) {
   if (order.status === COMPLETED) return { status: 'paid', order }
   const cancelled = order.status === 'cancelled'

@@ -18,7 +18,6 @@ type Order = {
   qpay_invoice?: Display | null
 }
 
-// Keep the bank memo short and plain. Botxon still gets the full order ID.
 function bankMemo(order: Order) {
   const ref = String(order.payment_ref || order.id).replace(/[^a-zA-Z0-9]/g, '')
   return ref ? `PLAYGRID ${ref.slice(-12).toUpperCase()}` : 'PLAYGRID'
@@ -99,7 +98,6 @@ export async function issueInvoice(order: Order) {
     amount,
   }
 
-  // Only expose the invoice that polling will find for this pending order.
   const { data, error } = await adminClient()
     .from('orders')
     .update({ qpay_invoice_id: inv.id, qpay_invoice: display })
