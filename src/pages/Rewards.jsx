@@ -80,12 +80,12 @@ export default function Rewards() {
   return (
     <main className="container">
       <div className="page-title">
-        <h1>Өдрийн хүрд, купон, амжилт</h1>
+        <h1>Daily spin-the-wheel, купон, амжилт</h1>
       </div>
 
       <div className="rewards-grid">
         <section className="panel">
-          <h3>Өдрийн хүрд</h3>
+          <h3>Daily spin-the-wheel</h3>
           <p className="muted">
             Өдөрт нэг удаа үнэгүй эргүүлж, оноо эсвэл купон хожоорой.
           </p>
